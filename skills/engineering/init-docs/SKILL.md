@@ -27,7 +27,7 @@ If any destination file already differs, stop and report every conflicting path.
 
 ## Verify
 
-Run the initializer a second time and require an unchanged result. Confirm that all paths named by root `AGENTS.md` exist. The workflow template must point to the shared [pre-generation module design gate](https://github.com/frank9306/agent-skills/blob/main/skills/engineering/implement-issue/references/module-depth-gate.md) through its portable canonical URL, rather than embed a second checklist; keep project-owned check gates aligned with the engineering workflow. Add architecture/check pointers only after the actual project files and commands exist; never claim the template initialized executable checks. Report created and unchanged files; never claim initialization succeeded if either run fails.
+Run the initializer a second time and require an unchanged result. Confirm that all paths named by root `AGENTS.md` exist. Verify that the workflow links directly to the [shared module design gate](https://github.com/frank9306/agent-skills/blob/main/skills/engineering/implement-issue/references/module-depth-gate.md) so the generated project can read it independently. Point to architecture contracts and check commands only when those project files and commands exist. Report created and unchanged files and the actual verification result.
 
 ## Update defect recurrence guidance
 
