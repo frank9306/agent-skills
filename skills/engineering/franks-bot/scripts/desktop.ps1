@@ -188,7 +188,7 @@ function Read-TrayMenu([long]$Expected) {
 
 function Record-Feedback([string]$Phase,[string]$Message,$Point) {
     if (!$FeedbackEvents -or $NoFeedback) { return }
-    $event = @{ phase=$Phase; message=$Message }
+    $event = @{ phase=$Phase; message=$Message; action=$Action }
     if ($null -ne $Point -and $Phase -eq 'focus') {
         $windowRect=Get-Rect
         $size=[int][Math]::Max(12, 20*[FrankBotWindows]::GetDpiForWindow($handle)/96)
@@ -215,7 +215,14 @@ if (!$NoFeedback -and !$FeedbackEvents -and $Action -in 'click','hover','scroll'
         '-NoProfile','-STA','-File',('"' + $feedbackScript + '"'),'-Events',('"' + $FeedbackEvents + '"'),
         '-WindowId',"$WindowId",'-OwnerId',"$ProcessId",'-StartedTick',"$tick",'-ReadyFile',('"' + $ready + '"'),'-Transient'
     )
-    for($i=0;$i -lt 25 -and !$overlay.HasExited -and !(Test-Path -LiteralPath $ready);$i++){Start-Sleep -Milliseconds 80}
+    $startup = [Diagnostics.Stopwatch]::StartNew()
+    while (!$overlay.HasExited -and !(Test-Path -LiteralPath $ready) -and $startup.Elapsed.TotalSeconds -lt 8) {
+        Start-Sleep -Milliseconds 80
+    }
+    if ($overlay.HasExited -or !(Test-Path -LiteralPath $ready)) {
+        Record-Feedback 'failure' '桌面浮层未就绪' $null
+        throw 'The desktop feedback overlay did not become visible.'
+    }
 }
 
 function Start-PointFeedback($Point,[string]$Message) {

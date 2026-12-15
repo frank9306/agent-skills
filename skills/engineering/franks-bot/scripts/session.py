@@ -10,7 +10,7 @@ import sys
 import time
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-RELEASE = "0.3.2"
+RELEASE = "0.3.3"
 POLL_SECONDS = 0.05
 
 
@@ -89,6 +89,7 @@ def run_case(case, target, output, *, finalize=True):
 
 def build_manifest():
     files = sorted(p for p in SCRIPT_DIR.iterdir() if p.suffix in {".ps1", ".cs", ".py"})
+    files.append(SCRIPT_DIR / "tide-cat.png")
     files += sorted((SCRIPT_DIR.parent / "bin").glob("*.exe"))
     return {"version": RELEASE, "sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files}}
 

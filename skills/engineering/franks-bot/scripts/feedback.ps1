@@ -67,69 +67,47 @@ function New-Label([double]$size, [string]$color) {
     return $label
 }
 
+Add-Type -Path (Join-Path $PSScriptRoot 'feedback-tide.cs') -ReferencedAssemblies @(
+    'System', 'WindowsBase', 'PresentationCore', 'PresentationFramework', 'System.Xaml'
+)
+$statusSurface = [Windows.Controls.Grid]::new()
+$capsule = [FrankTide.Capsule]::new((Join-Path $PSScriptRoot 'tide-cat.png'))
+[void]$statusSurface.Children.Add($capsule)
 $grid = [Windows.Controls.Grid]::new()
-foreach ($width in '24','104','*','54') {
+$grid.Margin = '62,0,13,2'
+foreach ($width in '114','*','61') {
     $column = [Windows.Controls.ColumnDefinition]::new()
     $column.Width = [Windows.GridLengthConverter]::new().ConvertFromString($width)
     [void]$grid.ColumnDefinitions.Add($column)
 }
-$dot = [Windows.Shapes.Ellipse]::new()
-$dot.Width = 8
-$dot.Height = 8
-$dot.HorizontalAlignment = 'Center'
-$dot.VerticalAlignment = 'Center'
-$brand = New-Label 14 '#FFFFFF'
+$brand = New-Label 16 '#F6FBFF'
 $brand.Text = "frank's-bot"
-$brand.FontWeight = 'SemiBold'
-$label = New-Label 14 '#E4EEFF'
-$label.Margin = '8,0,8,0'
-$elapsedLabel = New-Label 12 '#A9BED8'
-$elapsedLabel.FontFamily = 'Consolas'
+$brand.FontFamily = 'Montserrat, Segoe UI'
+$brand.FontWeight = 'Bold'
+$label = New-Label 14 '#F4FBFF'
+$label.FontFamily = 'Microsoft YaHei UI, Segoe UI'
+$label.Margin = '0,0,40,0'
+$elapsedLabel = New-Label 14 '#EDF9FF'
+$elapsedLabel.FontFamily = 'Cascadia Mono, Consolas'
+$elapsedLabel.FontWeight = 'SemiBold'
 $elapsedLabel.HorizontalAlignment = 'Right'
-$elapsedLabel.Margin = '0,0,4,0'
-$items = @($dot, $brand, $label, $elapsedLabel)
+$items = @($brand, $label, $elapsedLabel)
 for ($i = 0; $i -lt $items.Count; $i++) {
     [Windows.Controls.Grid]::SetColumn($items[$i], $i)
     [void]$grid.Children.Add($items[$i])
 }
-$bar = [Windows.Controls.Border]::new()
-$bar.Background = '#F5142032'
-$bar.BorderBrush = '#526C8D'
-$bar.BorderThickness = 1
-$bar.CornerRadius = 22
-$bar.Padding = '8,0,12,0'
-$bar.Child = $grid
-$statusSurface = [Windows.Controls.Grid]::new()
-[void]$statusSurface.Children.Add($bar)
-$edge = [Windows.Controls.Canvas]::new()
-[void]$statusSurface.Children.Add($edge)
-$trail = for ($i = 0; $i -lt 9; $i++) {
-    $light = [Windows.Shapes.Ellipse]::new()
-    $light.Width = 4
-    $light.Height = 4
-    [void]$edge.Children.Add($light)
-    $light
-}
-$edgePath = $null
-$edgeWidth = 0
-$edgeHeight = 0
+[void]$statusSurface.Children.Add($grid)
 $outline = [Windows.Controls.Border]::new()
-$outline.BorderBrush = '#FFFFFF'
-$outline.BorderThickness = 3
+$outline.BorderBrush = '#CA64DFFF'
+$outline.BorderThickness = 2
 $outline.CornerRadius = 10
 $statusWindow = New-Overlay $statusSurface
 $focusWindow = New-Overlay $outline
-$pointerOuter = [Windows.Controls.Border]::new()
-$pointerOuter.BorderBrush = '#E01A2435'
-$pointerOuter.BorderThickness = 1
-$pointerOuter.CornerRadius = 18
-$pointerInner = [Windows.Controls.Border]::new()
-$pointerInner.Margin = 1
-$pointerInner.BorderBrush = '#F5329DFF'
-$pointerInner.BorderThickness = 2
-$pointerInner.CornerRadius = 17
-$pointerOuter.Child = $pointerInner
-$pointerWindow = New-Overlay $pointerOuter
+$halo = [FrankTide.Halo]::new()
+$pointerWindow = New-Overlay $halo
+$wake = [FrankTide.Wake]::new()
+$wakeWindow = New-Overlay $wake
+$script:clickAt = -1.0
 $app = [Windows.Application]::new()
 $app.ShutdownMode = 'OnExplicitShutdown'
 $script:target = [IntPtr]$WindowId
@@ -152,43 +130,6 @@ $script:frame = 0
 $script:captures = @{}
 $script:labelAt = 0
 $label.Text = '正在准备桌面任务'
-$dot.Fill = '#65ADFF'
-
-function Update-Edge([double]$now) {
-    $width = $statusSurface.ActualWidth
-    $height = $statusSurface.ActualHeight
-    if ($width -lt 64 -or $height -lt 16 -or $reducedMotion -or $null -ne $terminalElapsed) {
-        $edge.Visibility = 'Collapsed'
-        $bar.BorderBrush = $dot.Fill
-        return
-    }
-    $edge.Visibility = 'Visible'
-    if ($edgeWidth -ne $width -or $edgeHeight -ne $height) {
-        $script:edgeWidth = $width
-        $script:edgeHeight = $height
-        $radius = $height / 2 - 2
-        $right = $width - 2
-        $bottom = $height - 2
-        $rightCenter = $right - $radius
-        $leftCenter = 2 + $radius
-        $path = [string]::Format([Globalization.CultureInfo]::InvariantCulture,
-            'M {0},2 L {1},2 A {2},{2} 0 0 1 {1},{3} L {0},{3} A {2},{2} 0 0 1 {0},2',
-            $leftCenter, $rightCenter, $radius, $bottom)
-        $script:edgePath = [Windows.Media.PathGeometry]::CreateFromGeometry([Windows.Media.Geometry]::Parse($path))
-    }
-    for ($index = 0; $index -lt $trail.Count; $index++) {
-        $fraction = ($now / 3 - $index * 0.005) % 1
-        if ($fraction -lt 0) { $fraction += 1 }
-        $point = [Windows.Point]::new(0, 0)
-        $tangent = [Windows.Point]::new(0, 0)
-        $edgePath.GetPointAtFractionLength($fraction, [ref]$point, [ref]$tangent)
-        $light = $trail[$index]
-        $light.Fill = $dot.Fill
-        $light.Opacity = (1 - $index / 10) * (0.78 + 0.22 * [Math]::Cos($now * 4))
-        [Windows.Controls.Canvas]::SetLeft($light, $point.X - 2)
-        [Windows.Controls.Canvas]::SetTop($light, $point.Y - 2)
-    }
-}
 
 function Place($window, [int]$x, [int]$y, [int]$w, [int]$h, [double]$scale) {
     $helper = [Windows.Interop.WindowInteropHelper]::new($window)
@@ -261,11 +202,8 @@ $timer.Add_Tick({
             $script:phase = $event.phase
             $label.Text = [string]$event.message
             $script:labelAt = $now
-            $dot.Fill = switch ($phase) {
-                'success' { '#79D9AB' }
-                'failure' { '#FF9A9A' }
-                { $_ -in 'wait','fallback','cancel' } { '#FFD080' }
-                default { '#65ADFF' }
+            if ($phase -eq 'pressed' -and $event.action -in 'click','tray-open','tray-menu','tray-select') {
+                $script:clickAt = $now
             }
             if ($phase -eq 'focus') {
                 $script:ring = $event
@@ -310,10 +248,7 @@ $timer.Add_Tick({
         }))
         $elapsedLabel.Text = '{0:00}:{1:00}' -f [Math]::Floor($seconds / 60), ($seconds % 60)
         $label.Opacity = if ($reducedMotion) { 1 } else { 0.8 + 0.2 * [Math]::Min(1, ($now - $labelAt) / 0.18) }
-        $dot.Opacity = if (-not $reducedMotion -and $phase -in 'observe','decide') {
-            0.72 + 0.28 * [Math]::Cos($now * 4)
-        } else { 1 }
-        Update-Edge $now
+        $capsule.Update($phase, $now, $reducedMotion)
         $cursor = New-Object FrankFeedback+Point
         if ($null -eq $terminalElapsed -and [FrankFeedback]::GetCursorPos([ref]$cursor)) {
             $pointerDpi = [uint32]96
@@ -322,9 +257,18 @@ $timer.Add_Tick({
             [void][FrankFeedback]::GetDpiForMonitor($pointerMonitor, 0, [ref]$pointerDpi, [ref]$pointerDpiY)
             $diameter = [int](36 * $pointerDpi / 96)
             $half = [int]($diameter / 2)
-            $pointerInner.Opacity = if ($reducedMotion) { 1 } else { 0.78 + 0.22 * [Math]::Cos($now * 5) }
-            Place $pointerWindow ($cursor.X - $half) ($cursor.Y - $half) $diameter $diameter ($pointerDpi / 96.0)
-        } else { $pointerWindow.Hide() }
+            $pointerScale = $pointerDpi / 96.0
+            $clickAge = $now - $clickAt
+            $halo.Update($now, $clickAge, $reducedMotion)
+            if (!$reducedMotion -and $wake.Track($cursor.X, $cursor.Y, $pointerScale, $now, $clickAge)) {
+                $radius = [int](72 * $pointerScale)
+                Place $wakeWindow ($cursor.X - $radius) ($cursor.Y - $radius) (2*$radius) (2*$radius) $pointerScale
+            } elseif ($wakeWindow.IsVisible) { $wakeWindow.Hide() }
+            Place $pointerWindow ($cursor.X - $half) ($cursor.Y - $half) $diameter $diameter $pointerScale
+        } else {
+            $pointerWindow.Hide()
+            $wakeWindow.Hide()
+        }
         if ($ReadyFile -and !$script:ready -and $statusWindow.IsVisible -and $pointerWindow.IsVisible) {
             [IO.File]::WriteAllText($ReadyFile, 'ready')
             $script:ready = $true
@@ -342,7 +286,13 @@ $timer.Add_Tick({
             }
             [IO.File]::AppendAllText((Join-Path $EvidenceDirectory 'tracking.jsonl'), ($sample | ConvertTo-Json -Compress) + [Environment]::NewLine)
         }
-        if ($phase -in 'decide','verify','success','failure','fallback') { Save-Evidence $statusWindow "status-$phase" }
+        if ($phase -in 'decide','verify','success','failure','fallback','wait','cancel') { Save-Evidence $statusWindow "status-$phase" }
+        if ($pointerWindow.IsVisible -and $clickAge -ge 0 -and $clickAge -lt 0.16) {
+            Save-Evidence $pointerWindow 'pointer-click'
+        }
+        if ($wakeWindow.IsVisible -and $clickAge -ge 0.12 -and $clickAge -lt 0.49) {
+            Save-Evidence $wakeWindow 'pointer-ripple'
+        }
         if ($phase -eq 'decide') {
             Save-Evidence $pointerWindow 'pointer'
             if ($now - $lastEvent -ge 0.7) { Save-Evidence $statusWindow 'status-decide-later' }
@@ -366,6 +316,16 @@ $timer.Add_Tick({
             $ring.dpi -ne [FrankFeedback]::GetDpiForWindow($target)) {
             $script:ring = $null
             $focusWindow.Hide()
+            return
+        }
+        # A point click already has a halo. Keep the focus evidence without drawing a second box over it.
+        if ($ring.action -eq 'click') {
+            $focusWindow.Hide()
+            if (!$pressed -and $pointerWindow.IsVisible) {
+                Save-Evidence $statusWindow "step-$frame-status"
+                Save-Evidence $pointerWindow "step-$frame-focus"
+                Save-Evidence $pointerWindow "step-$frame-pointer"
+            }
             return
         }
         $pad = if ($reducedMotion) { 4 } elseif ($pressed) { 4 + [int]($age * 18) } else { 4 + [int](4 * [Math]::Max(0, 1 - $age * 6)) }

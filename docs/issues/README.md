@@ -73,6 +73,7 @@ None.
 | [ISSUE-0048](ISSUE-0048-route-franks-bot-browser-testing-to-ego-browser.md) | Route franks-bot browser testing to ego-browser |
 | [ISSUE-0049](ISSUE-0049-franks-bot.md) | franks-bot 隐藏桌面自动化 |
 | [ISSUE-0050](ISSUE-0050-skills.md) | 解除工程文档模板对已退役本机 Skills 的依赖 |
+| [ISSUE-0051](ISSUE-0051-franks-bot-tide.md) | franks-bot 灰猫状态胶囊和指针反馈 |
 
 ## Cancelled
 
