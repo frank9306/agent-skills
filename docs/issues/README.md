@@ -74,6 +74,7 @@ None.
 | [ISSUE-0049](ISSUE-0049-franks-bot.md) | franks-bot 隐藏桌面自动化 |
 | [ISSUE-0050](ISSUE-0050-skills.md) | 解除工程文档模板对已退役本机 Skills 的依赖 |
 | [ISSUE-0051](ISSUE-0051-franks-bot-tide.md) | franks-bot 灰猫状态胶囊和指针反馈 |
+| [ISSUE-0052](ISSUE-0052-learn.md) | 收录 learn 私人学习教练 |
 
 ## Cancelled
 

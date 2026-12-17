@@ -28,6 +28,7 @@ Reusable Agent Skills for engineering, content, and service operations. Personal
 | [`audit-codex-harness`](skills/engineering/audit-codex-harness/SKILL.md) | Engineering | Audit project-scoped Codex traces and score harness efficiency. |
 | [`franks-screencast`](skills/content/franks-screencast/SKILL.md) | Content | Record product demonstrations with franks-bot, Yunyang narration, synchronized Chinese subtitles, and video output. |
 | [`read-web-content`](skills/content/read-web-content/SKILL.md) | Content | Read and extract useful content from public URLs with privacy-aware fallbacks. |
+| [`learn`](skills/content/learn/SKILL.md) | Content | Practice a skill one question at a time with hints, spaced review, and independent tests. |
 | [`daily-news`](skills/content/daily-news/SKILL.md) | Content | Produce a cited Chinese daily briefing on official AI updates, frontier research, and major headlines. |
 | [`write-articles`](skills/content/write-articles/SKILL.md) | Content | Write evidence-led articles with factual checks and blue engineering hand-drawn knowledge-card illustrations. |
 | [`manage-cloudflare`](skills/security/manage-cloudflare/SKILL.md) | Security | Safely inspect and manage Cloudflare Tunnel, DNS, and Access through the official API. |
@@ -35,7 +36,7 @@ Reusable Agent Skills for engineering, content, and service operations. Personal
 
 ## Development workflow
 
-Use `route-work` for the current stage, `grill-me` for unresolved behavior, and `model-domain` only for material terminology uncertainty. Before generating implementation or behavior tests, apply the shared [pre-generation module design gate](skills/engineering/implement-issue/references/module-depth-gate.md), reusing valid project contracts. `tdd` uses those public seams and `review-code` checks the design evidence and delivered behavior. `implement-issue` owns ready local Markdown Issues; other trackers keep their own lifecycle.
+Follow the [project workflow](docs/agents/workflow.md) and [local Issue lifecycle](docs/agents/issue-tracker.md). Use `grill-me` for unresolved behavior and `model-domain` only for material terminology uncertainty. Before generating implementation or behavior tests, apply the shared [pre-generation module design gate](https://github.com/frank9306/agent-skills/blob/main/skills/engineering/implement-issue/references/module-depth-gate.md), reusing valid project contracts. Reproduce the missing behavior, implement the ready Issue, run regression tests, and review the design evidence and delivered behavior read-only. Other trackers keep their own lifecycle.
 
 `init-docs` and `init-checks` are separate opt-in setup tasks. Scaffold new projects with the requested framework's native tooling. Installing a Skill does not initialize project governance, enable native Hooks, or make CI required. The unfinished `init-checks` rollout remains tracked in [ISSUE-0019](docs/issues/ISSUE-0019-add-project-owned-deep-module-checks-and-codex-feedback.md); use its templates only after project-specific validation.
 
@@ -66,6 +67,7 @@ npx skills add frank9306/agent-skills --skill franks-design -g
 npx skills add frank9306/agent-skills --skill dispatch-dsh-task -g
 npx skills add frank9306/agent-skills --skill audit-codex-harness -g
 npx skills add frank9306/agent-skills --skill read-web-content -g
+npx skills add frank9306/agent-skills --skill learn -g
 npx skills add frank9306/agent-skills --skill write-articles -g
 npx skills add frank9306/agent-skills --skill manage-cloudflare -g
 ```

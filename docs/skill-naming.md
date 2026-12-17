@@ -38,6 +38,7 @@ Keep names to two components unless the artifact has an established compound nam
 - Review and diagnosis Skills report findings unless their descriptions explicitly authorize remediation.
 - `route-` Skills select one primary owning Skill and preserve that Skill's authorization and stage gates.
 - `grill-me` is the owner-selected conversational name for requirement clarification; it is an explicit exception to the artifact-object convention.
+- `learn` retains the existing `$learn` command so saved progress cards can resume a lesson after installation.
 - Established engineering acronyms may stand alone when expansion would reduce recognition, such as `tdd`.
 
 ## Number and wording

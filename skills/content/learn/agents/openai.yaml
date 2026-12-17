@@ -1,0 +1,4 @@
+interface:
+  display_name: "私人学习教练"
+  short_description: "用一道道练习学会新技能，针对错题复习，最后独立完成新任务"
+  default_prompt: "用 $learn 带我学一项技能，每次只问一题，等我先试，再给提示。"
